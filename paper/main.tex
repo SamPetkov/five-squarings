@@ -1,0 +1,797 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage[textwidth=150mm,top=26mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage{microtype,booktabs,fancyhdr,xcolor}
+\definecolor{navy}{HTML}{174A82}
+\definecolor{pine}{HTML}{006051}
+\definecolor{wine}{HTML}{78283A}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=pine,urlcolor=wine,
+  pdftitle={Five Squarings for an Extremal Odd Polynomial},
+  pdfauthor={Samuil Petkov}]{hyperref}
+\emergencystretch=2em
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+\raggedbottom
+\numberwithin{equation}{section}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{S. Petkov}}
+\fancyhead[R]{\small\textit{Five Squarings for an Extremal Odd Polynomial}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Adm}{\mathcal A}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\poly}{\mathbb R[t]_{\le 16}}
+\allowdisplaybreaks[2]
+\setlength{\parskip}{2pt}
+
+\title{\textbf{Five Squarings for an Extremal Odd Polynomial}}
+\author{Samuil Petkov}
+\date{30 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Among odd polynomials of degree at most $33$ mapping $[0,1]$ into
+itself, exactly one maximizes the derivative at zero.
+Write it as $xh(x^2)$. We show that computing the factor $h$ with
+two buffers takes exactly five squarings. Each step squares an affine
+function of the two stored values, scales the square and adds
+a second affine function. Four steps suffice to reach degree $16$,
+but every admissible four-step map loses more than $9/200$ in slope.
+Even without the range constraint, the uniform approximation error
+on $[0,1]$ exceeds $1/80$. Both bounds persist under coefficientwise
+limits, even when the circuit parameters are unbounded.
+The lower bounds follow from a relation on six coefficients.
+For the upper bound we give a four-step construction for every
+monic polynomial of degree eight.
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification.} 41A10, 41A44, 65F60.\\
+\textit{Keywords.} Extremal polynomials, polynomial circuits, interpolation, orthogonalization.
+
+\section{How many squarings does the optimal slope cost?}
+
+For a real matrix $B$, the update $B\mapsto g(BB^\top)B$
+acts on each singular direction by the scalar map
+$F_g(x)=xg(x^2)$. Suppose $F_g$ takes $[0,1]$ into itself.
+For a small positive singular value $x$, the ratio $F_g(x)/x$
+is close to $g(0)=F_g'(0)$. We ask how large this ratio can be
+in the limit as $x$ tends to zero, and how much the answer
+changes if we have room for just two intermediate polynomials.
+
+Write $\poly$ for the space of real polynomials of degree at most $16$.
+Each odd polynomial of degree at most $33$ has a unique representation
+$F_g$ with $g\in\poly$. Call $g$ \emph{admissible} if
+\[
+  g\in\Adm=\{p\in\poly: 0\le F_p(x)\le1\text{ for all }x\in[0,1]\}.
+\]
+Initially the two buffers contain $t$ and any polynomial of degree
+at most one. A \emph{write} keeps either one of the current buffers
+$u,v$ and replaces the other by
+\begin{equation}\label{eq:write}
+       a S^2+T,\qquad
+       a\in\R,\qquad S,T\in\operatorname{span}_{\R}\{1,u,v\}.
+\end{equation}
+Both $S$ and $T$ can use the old contents. Let $\W$ be the set of
+polynomials written at the fourth step. The largest degree
+at most doubles at each step, and repeated squaring gives $t^{16}$.
+We take the closure $\overline{\W}$ in the $17$ real coefficients
+of $g$. This permits limits along sequences with unbounded circuit
+parameters. We count only the steps used to compute $g$ from $t$.
+For matrices the final multiplication by $B$ is a separate operation.
+
+\begin{theorem}\label{th:main}
+There is a unique $h\in\Adm$ maximizing $F_h'(0)$.
+Every $g\in\Adm\cap\overline{\W}$ satisfies
+\begin{equation}\label{eq:slope}
+       F_g'(0)+\frac{9}{200}<F_h'(0).
+\end{equation}
+Every $g\in\overline{\W}$, with no admissibility requirement, satisfies
+\begin{equation}\label{eq:uniform}
+       \|F_g-F_h\|_{\infty,[0,1]}>\frac{100001}{8000000}.
+\end{equation}
+Consequently $\inf_{g\in\W}\|F_g-F_h\|_{\infty,[0,1]}>1/80$.
+\end{theorem}
+
+The maximum slope is about $27.813791$. In particular, even the best
+admissible four-write limit has slope below $27.768792$.
+We do not know the exact size of the loss.
+
+\begin{theorem}\label{th:cost}
+Computing $h$ by \eqref{eq:write} takes exactly five writes.
+\end{theorem}
+
+Two features of the answer are worth distinguishing. The degree
+of $h$ accounts for four writes. The fifth is needed because of
+how the coefficients depend on one another. The construction in
+Section~\ref{sec:five} uses the fact that $h$ is a scaled square
+of a polynomial of degree eight.
+
+Without the range constraint, the constant factor $g=M$
+gives any prescribed slope $M$. The uniform bound still applies
+because it measures the error over the entire interval.
+
+\paragraph{Related work.}
+The polar factor of a full-rank matrix has all its singular values
+equal to one \cite[Chapter~8]{higham}. In the Muon optimizer
+\cite{muon}, a few polynomial steps approximate this operation.
+Polar Express \cite{express} chooses polynomials to control the
+error across a range of singular values. Our slope objective
+measures the amplification of inputs close to zero.
+
+Grishina, Smirnov and Rakhuba \cite[Section~4 and Appendix~G]{gsr}
+study slope maximization for odd polynomials that preserve an
+interval about one and satisfy $p(x)\ge x$ for $0\le x\le1-\delta$.
+In their
+equation~(5), set $d=17$ and formally take $\delta=1$. The change
+of variables $p(x)=2F_g(x/2)$ gives exactly our problem, with
+$p'(0)=F_g'(0)$. Their Proposition~4.1 assumes $0<\delta<1$.
+We use the signed interpolation argument from their Appendix~G
+and keep the individual terms to quantify the cost of the circuit
+constraint.
+
+Du and Su \cite[Sections~3.1 and~5]{ds} propose adding a slope
+criterion to the design of polynomial circuits for orthogonalization.
+In a two-buffer step of their algorithm the destination cannot be
+a factor, so both factors are the surviving buffer. This is a
+special case of \eqref{eq:write} with the unused second buffer
+initially set to zero. Section~\ref{sec:strict} explains why this
+distinction matters even if one allows more steps.
+
+Our question concerns one polynomial in exact real arithmetic.
+In fact, the slope maximizer sends eight positive inputs to zero.
+A large initial slope alone therefore gives no guarantee that a
+polar iteration will work well.
+
+A separate question is how much a prescribed polynomial costs
+to evaluate. Paterson and Stockmeyer \cite{ps} count products
+involving two nonscalar operands. Sastre and Ib\'a\~nez \cite{si}
+give schemes that exploit the coefficients of the polynomial
+to reduce the number of matrix products.
+Jarlebring and Lorentzon \cite[Section~4.1, Theorem~4.2]{jl} determine the
+dimension of the polynomial family for a fixed number of
+matrix multiplications in a more general evaluation model.
+A dimension count alone cannot decide whether a particular
+maximizer belongs to the closure of a family. We find a relation
+that holds on the entire closure, then show that each violation
+of a proposed bound forces the relation to fail.
+
+\section{A relation on six coefficients}\label{sec:relation}
+
+For $g\in\poly$, let $a,b,c,d,e,f$ denote its coefficients from
+degree $16$ down to degree $11$, including any leading zeros. Put
+\begin{equation}\label{eq:H}
+\begin{aligned}
+ H(g)={}&2048a^4f-1536a^3(be+cd)\\
+       &+1344a^2(b^2d+bc^2)-1232ab^3c+231b^5.
+\end{aligned}
+\end{equation}
+
+\begin{lemma}\label{lem:H}
+Every $g\in\overline{\W}$ satisfies $H(g)=0$.
+\end{lemma}
+\begin{proof}
+Immediately before the fourth write the two degrees, in decreasing
+order, are at most eight and four. If the output misses degree
+sixteen, it also misses degree fifteen. Indeed the squared term
+either vanishes or has even degree, and the addend has degree at
+most eight. Thus $a=b=0$ in this case.
+
+Suppose the output has degree sixteen. The argument $S$ of the
+last square must use the degree-eight buffer with nonzero
+coefficient. Solving for that buffer expresses the addend as
+$\alpha S+r$, with $\deg r\le4$. Completing the square and
+normalizing its argument gives
+\[
+        g=aQ^2+r_4,\qquad Q\ \text{monic of degree eight},
+        \qquad \deg r_4\le4.
+\]
+Here $Q$ is affine in the two buffers after the third write.
+It uses the third output with nonzero coefficient. The other
+buffer survived that write, so its contribution to $Q$ can be
+absorbed into the affine addend of the third write. Thus $Q$
+itself has the form \eqref{eq:write} in buffers of degrees at most
+four and two. Repeating the argument gives $Q=B^2+r_2$ with $B$
+monic of degree four and $\deg r_2\le2$. The coefficient of $B^2$
+is one since $Q$ is monic.
+
+For $\deg P\le k$ define $R_k(P)=z^kP(1/z)$. Reversing the
+two identities gives
+\[
+ R_{16}(g)/a\equiv R_8(Q)^2\equiv R_4(B)^4\pmod{z^6}.
+\]
+The fourth root with constant term one is unique modulo $z^6$.
+Its $z^5$ coefficient vanishes, since $R_4(B)$ has degree
+at most four. The binomial expansion gives
+\[
+ 8192a^5[z^5]\big(R_{16}(g)/a\big)^{1/4}=H(g).
+\]
+This proves the assertion on $\W$. Continuity gives the result
+on $\overline{\W}$.
+\end{proof}
+
+\section{The seventeen contacts}\label{sec:contacts}
+
+Put $e_i=1$ for even $i$ and $e_i=0$ for odd $i$. We need the
+following finite calculation. Section~\ref{sec:certificate}
+gives its rational data and proof.
+
+\begin{lemma}\label{lem:contacts}
+There exist $h\in\poly$ and points
+$0<x_0<\cdots<x_{15}<x_{16}=1$ with
+\[
+ F_h(x_i)=e_i\quad(0\le i\le16),\qquad
+ F_h'(x_i)=0\quad(0\le i<16).
+\]
+The interior points differ by at most $10^{-18}$ from the
+centers in Table~\ref{tab:data}.
+\end{lemma}
+
+Since $F_h(0)=0$ and $F_h(1)=1$, its derivative is nonzero
+as a polynomial. It is even and has the $32$ distinct roots
+$\pm x_i$ for $i<16$. These exhaust its degree. Hence $F_h$
+is monotone between successive points in the list
+$0,x_0,\ldots,x_{16}$ and takes values in $[0,1]$ throughout.
+
+Set $y_i=x_i^2$. The eight odd indices give double roots
+of $h$ at $y_i$, since $F_h'(x_i)=h(y_i)+2y_i h'(y_i)$.
+Counting degrees and using $h(1)=1$ now gives
+\begin{equation}\label{eq:h}
+ h(t)=\prod_{j=0}^7
+        \left(\frac{t-y_{2j+1}}{1-y_{2j+1}}\right)^2 .
+\end{equation}
+
+This also identifies the polynomial whose square occurs in
+\eqref{eq:h}. Write $W(t)=\prod_{j=0}^7(t-y_{2j+1})$.
+A weighted Chebyshev polynomial minimizes the maximum absolute
+value after multiplication by a given weight, among monic
+polynomials of a prescribed degree \cite[Section~1]{cr}.
+Here $t^{1/4}W(t)$ attains its maximum absolute value $W(1)$
+at the nine even-indexed nodes $y_i$, alternating in sign.
+Any monic polynomial of degree eight with smaller weighted maximum would differ from
+$W$ by a polynomial of degree at most seven with at least eight
+distinct zeros. Thus $W$ solves the weighted problem on $[0,1]$
+for the weight $t^{1/4}$. We call polynomials of degree eight \emph{octics}.
+
+Let $L_i$ be the Lagrange basis polynomials for the $17$ nodes
+$y_i$ \cite{bt}. Thus $L_i(y_j)$ is one for $i=j$ and zero otherwise.
+Define
+\begin{equation}\label{eq:rays}
+ w_i=L_i(0)=\prod_{j\ne i}\frac{-y_j}{y_i-y_j},
+ \qquad T_i(t)=\frac{L_i(t)}{w_i}
+              =\prod_{j\ne i}\left(1-\frac{t}{y_j}\right).
+\end{equation}
+For $g\in\poly$, interpolation gives
+\begin{equation}\label{eq:b}
+ b_i=\frac{w_i}{x_i}\big(e_i-F_g(x_i)\big),\qquad
+ h-g=\sum_{i=0}^{16} b_iT_i,\qquad h(0)-g(0)=\sum_{i=0}^{16}b_i .
+\end{equation}
+There are $i$ negative factors in $w_i$. Thus if $g$ is
+admissible, all $b_i$ are nonnegative. Equality of slopes
+forces them all to vanish and hence $g=h$. This proves the
+existence and uniqueness assertion in Theorem~\ref{th:main}.
+
+\section{A five-write evaluation}\label{sec:five}
+
+The eight double roots in \eqref{eq:h} reduce the upper bound
+to an evaluation problem for polynomials of degree eight.
+We need to recover two polynomials from the last pair of buffers.
+The choice of the first quadratic makes this possible.
+
+\begin{lemma}\label{lem:octic}
+Every monic real polynomial $W$ of degree eight can be evaluated
+in at most four steps of the form \eqref{eq:write}.
+\end{lemma}
+
+\begin{proof}
+Match the coefficients of $W$ in degrees seven down to four
+with those of the square of a monic quartic $B$. Each equation
+determines one coefficient of $B$ with multiplier two. Thus
+\[
+              W=B^2+R,\qquad \deg R\le3.
+\]
+We will use the same observation one degree level lower.
+If the buffers hold $t$ and a polynomial $u(t)$ of degree two,
+then $1,t,u$ form a basis for the polynomials of degree at most two.
+We can write any monic
+quartic $C$ in one step, since subtracting $(t^2+bt/2)^2$
+leaves a quadratic when $b$ is the cubic coefficient of $C$.
+
+If $R$ is quadratic, write $R$ while keeping $t$, then $B$ while
+keeping $R$, then $W$. If $R$ is affine or zero, first write
+$t^2$, then $B$ while keeping $t$. Again the next write gives $W$.
+
+Suppose now that $R$ is cubic. We seek a combination $D=B+\beta R$
+which is even about some point $\tau$. The conditions are
+$D'(\tau)=D^{(3)}(\tau)=0$. Eliminating $\beta$ gives
+\[
+                B'(\tau)R^{(3)}-B^{(3)}(\tau)R'(\tau)=0.
+\]
+If $r$ is the leading coefficient of $R$, the left side is a
+cubic in $\tau$ with leading coefficient $-48r$. Choose a real
+root and set $\beta=-B^{(3)}(\tau)/R^{(3)}$. Taylor expansion about
+$\tau$ now yields $D=u^2+\lambda u+\mu$ with $u=(t-\tau)^2$.
+
+Put $C=D+R$, another monic quartic. The four successive pairs
+of buffers, with the new entry in bold, are
+\[
+ (t,\mathbf{u})\ \longrightarrow\
+ (\mathbf{C},u)\ \longrightarrow\
+ (C,\mathbf{D})\ \longrightarrow\
+ (\mathbf{W},D).
+\]
+In the second step $t$ and $u$ are both still available.
+The third uses $u$ alone. The fourth recovers $R=C-D$ and
+$B=D-\beta(C-D)$ as linear combinations and writes $B^2+R$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:cost}]
+For the monic octic $W$ of Section~\ref{sec:contacts}, \eqref{eq:h} gives
+$h=W^2/W(1)^2$. The lemma followed by one scaled square gives
+the upper bound. Three writes reach degree at most eight, and
+Theorem~\ref{th:main} rules out four.
+\end{proof}
+
+\section{Two simplices of possible competitors}\label{sec:simplices}
+
+For the slope bound, suppose $g$ is admissible and its loss in
+slope is at most $\delta=9/200$. By \eqref{eq:b},
+\begin{equation}\label{eq:first}
+ g\in\mathcal S=\conv\{h,\ h-\delta T_i\ (0\le i\le16)\}.
+\end{equation}
+The weights on $h-\delta T_i$ are $b_i/\delta$. The remaining
+weight on $h$ is nonnegative.
+
+For the uniform bound the $b_i$ may have either sign. Let $q_i$
+and $\ell_i$ be the integers in Table~\ref{tab:data}. The contact
+intervals give
+\begin{equation}\label{eq:w}
+             \frac{|w_i|}{x_i}\le\frac{100q_i}{100001}.
+\end{equation}
+We detail this check in Section~\ref{sec:certificate}. If
+$\|F_g-F_h\|_{\infty,[0,1]}\le100001/8000000$, then
+$|b_i|\le r_i=q_i/80000$. Put
+\[
+ d_i=\frac{\ell_i}{100},\qquad
+ P=h+\sum_{i=0}^{16} r_iT_i,\qquad
+ \mu_i=\frac{b_i+r_i}{d_i}.
+\]
+The translation by $\sum_i r_iT_i$ makes all $\mu_i$ nonnegative.
+The chosen edge lengths give
+\[
+   \sum_i\mu_i\le\sum_i\frac{2r_i}{d_i}
+    =\frac{379159}{400000}<1.
+\]
+Consequently $g=P-\sum_i\mu_i d_iT_i$ belongs to
+\begin{equation}\label{eq:second}
+  \mathcal U=\conv\{P,\ P-d_iT_i\ (0\le i\le16)\}.
+\end{equation}
+It remains to show that $H$ is strictly positive on both simplices.
+The vertices alone would give little information about the sign of
+a general quintic. We next find a convex region on which this
+particular quintic is positive.
+
+\section{A quadratic test for positivity}\label{sec:cone}
+
+Translation leaves $H$ unchanged. Indeed, when $a\ne0$, the
+fourth-root formula in Lemma~\ref{lem:H} identifies $H(g)/(8192a^5)$
+with the coefficient of $s^{-1}$ in the formal Laurent expansion
+of $(g(s)/a)^{1/4}$ beginning with $s^4$. Replacing $s$ by
+$s+\tau$ preserves this coefficient. Polynomial terms stay
+polynomial, and powers $s^{-k}$ with $k\ge2$ contribute only
+powers of order $-2$ or lower. The identity extends to $a=0$
+by continuity.
+
+We use this freedom to make the coefficient of degree fifteen
+small relative to the leading coefficient. For $h$ the shift
+that cancels this term is the mean of the eight distinct roots
+in \eqref{eq:h}, about $0.51639$. For both simplices we use a
+nearby rational value. Set $\tau=517/1000$
+and write
+\[
+  g(s+\tau)=A s^{16}-X s^{15}+c' s^{14}-d' s^{13}
+                +e' s^{12}-f' s^{11}+\cdots .
+\]
+Define four further linear forms by
+\begin{equation}\label{eq:forms}
+\begin{aligned}
+ Y&=c'+\tfrac{24}{25}A,\\
+ Z&=d'+\tfrac{11}{1000}A+\tfrac{22}{25}X,\\
+ U&=e'-\tfrac{3733}{10000}A+\tfrac45Y,\\
+ L&=1536\left(\tfrac{3733}{10000}X-\tfrac{24}{25}d'
+                       -\tfrac{11}{1000}Y\right)
+          -1344\left(\tfrac{24}{25}\right)^2X-2048f'.
+\end{aligned}
+\end{equation}
+For $v=(X,Y,Z,U)$ put
+\[
+ Q(v)=16X^2+320Y^2+4096Z^2+36864U^2,\qquad M=AL-Q(v).
+\]
+
+\begin{lemma}\label{lem:cone}
+The following inequalities define a convex set of polynomials
+on which $H$ is strictly positive.
+\begin{equation}\label{eq:cone}
+ A>0,\quad 100|X|\le13A,\quad100|Y|\le3A,\quad
+ 200|Z|\le A,\quad M>0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expanding \eqref{eq:H} in the translated coefficients and
+completing two squares gives the identity
+\begin{align*}
+ H(g)={}&A^3\big[M+(4X+192U)^2+(12Y+64Z)^2\big]\\
+ &+X^2\big(\tfrac{1848}{125}A^3-1344 A^2 Z+1232 AXY-231X^3\big)\\
+ &+A^2Y^2(176 A-1344 X).
+\end{align*}
+Under \eqref{eq:cone} the coefficient of $X^2$ in the second
+line is bounded below by
+\[
+ \left(\frac{1848}{125}-\frac{1344}{200}
+ -1232\frac{13}{100}\frac{3}{100}
+ -231\left(\frac{13}{100}\right)^3\right)A^3>0.
+\]
+Also $176A-1344X>0$, so the first line alone gives a
+strictly positive lower bound.
+
+To prove convexity, consider a convex combination with weights
+$\lambda_j$ of points satisfying \eqref{eq:cone}. All the linear
+bounds persist. Write $A=\sum_j\lambda_jA_j$ and set
+$\theta_j=\lambda_jA_j/A$. These are nonnegative weights
+summing to one. Convexity of $Q$ gives
+\[
+ Q(v/A)=Q\left(\sum_j\theta_j v_j/A_j\right)
+ \le\sum_j\theta_j Q(v_j/A_j)
+ <\sum_j\theta_j L_j/A_j=L/A.
+\]
+This is $M>0$ for the combination.
+\end{proof}
+
+There are $18$ vertices in each of \eqref{eq:first} and
+\eqref{eq:second}. Thus $36$ applications of \eqref{eq:cone}
+suffice. For comparison, a direct expansion of $H$ in the
+$18$ barycentric coordinates has $\binom{22}{5}=26334$
+possible monomials on each simplex.
+
+\section{Rational verification}\label{sec:certificate}
+
+Table~\ref{tab:data} contains all the numerical inputs needed for
+the proof. The bounds below use only rational arithmetic.
+
+\begin{table}[tbp]
+\centering
+\caption{Integer data for the contact equations and the two
+simplices. Divide columns two and three by $10^{24}$ to obtain
+the centers. The endpoint $x_{16}=1$ is fixed.}
+\label{tab:data}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{rrrrr}
+\toprule
+$i$ & $10^{24}\bar x_i$ & $10^{24}\bar c_i$ & $q_i$ & $\ell_i$\\
+\midrule
+0 & 57495266729074602184241 & $636728646031139460624363$ & 24564 & 1000 \\
+1 & 146903545632568140134408 & $-212533937017024617709233$ & 4477 & 100 \\
+2 & 238592679213526435162164 & $127871964977565018920199$ & 1753 & 40 \\
+3 & 329038316504604174068641 & $-91718063450359511931723$ & 932 & 20 \\
+4 & 416865203680347504931348 & $71737588852038133076960$ & 584 & 20 \\
+5 & 501097230450676951669756 & $-59113287197133242273215$ & 405 & 20 \\
+6 & 580895963901396657112982 & $50455133111834621513845$ & 302 & 20 \\
+7 & 655501585001830971894603 & $-44182341482318685671355$ & 237 & 20 \\
+8 & 724218066334151958534081 & $39459301766601484328776$ & 195 & 20 \\
+9 & 786410983441593922526012 & $-35803609623495623278988$ & 165 & 5 \\
+10 & 841509472094680983350151 & $32918146752753431080230$ & 144 & 4 \\
+11 & 889009534164391687400502 & $-30610852102116104466663$ & 130 & 5 \\
+12 & 928477613213388209306435 & $28753103907823780142917$ & 119 & 10 \\
+13 & 959553965609854969102452 & $-27256727669496389240035$ & 111 & 20 \\
+14 & 981955593872438408251570 & $26060686580378824296155$ & 106 & 20 \\
+15 & 995478616245189978742280 & $-25123148885221269732232$ & 103 & 10 \\
+16 & --- & $512357395447030690319997$ & 52 & 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Existence of the contacts}
+
+We first enclose the contact points, then propagate these enclosures
+through the interpolation formulas. We use interval arithmetic
+\cite{mkc} with rational endpoints, so the checks require no
+floating-point rounding assumptions.
+
+Let $C_n$ denote the Chebyshev polynomials of the first kind,
+with $C_0=1$, $C_1=x$ and $C_{n+1}=2xC_n-C_{n-1}$. Write
+\[
+ p_c(x)=\sum_{j=0}^{16} c_j C_{2j+1}(x),\qquad
+ z=(x_0,\ldots,x_{15},c_0,\ldots,c_{16}).
+\]
+The $33$ components of $G(z)$ are $p_c(x_i)-e_i$ for
+$0\le i\le16$, followed by $p_c'(x_i)$ for $0\le i<16$.
+Write $J=DG$ and $\bar z$ for the center given by the table.
+Use the maximum norm and its induced matrix norm, the largest
+absolute row sum. Define the rational matrix
+\[
+ D=10^{-10}\left\lfloor10^{10}J(\bar z)\right\rfloor
+\]
+with the floor applied entry by entry. The two computations at
+the center give
+\begin{equation}\label{eq:checks}
+ \|G(\bar z)\|_\infty<10^{-20},\qquad
+ D\ \text{invertible},\qquad \|D^{-1}\|_\infty<4/3.
+\end{equation}
+Here are explicit steps for checking \eqref{eq:checks}.
+At each $\bar x_i$ and at $1$, differentiate the recurrence twice,
+using
+\[
+ C'_{n+1}=2C_n+2x C'_n-C'_{n-1},\qquad
+ C''_{n+1}=4C'_n+2x C''_n-C''_{n-1}.
+\]
+In each value row of $J$, the last $17$ entries are $C_{2j+1}$
+at the corresponding point. For an interior point the only
+possible nonzero entry among the first $16$ is $p_{\bar c}'(\bar x_i)$
+in column $i$, counting from zero. The endpoint has zeros there.
+For a derivative row replace these entries by $C'_{2j+1}$ and
+$p_{\bar c}''(\bar x_i)$, respectively. Reduce $[D\mid I]$ by
+taking the first available nonzero pivot in each successive
+column, dividing its row by the pivot and clearing the column in
+all other rows. The left block reduces to $I$, and every absolute
+row sum in the right block is less than $4/3$.
+
+\begin{proof}[Proof of Lemma~\ref{lem:contacts}]
+Take $\rho=10^{-18}$ and let $K$ be the closed cube of radius
+$\rho$ about $\bar z$. Its node intervals are disjoint, ordered
+and interior to $(0,1)$, and $|c_j|<1$ on $K$.
+For $k=1,2,3$ we have $\|C_n^{(k)}\|_{\infty,[-1,1]}\le n^{2k}$.
+Indeed $C_n'(\cos\theta)=n\sin(n\theta)/\sin\theta$, and the
+geometric sum for this quotient expresses $C_n'$ as a nonnegative
+linear combination of $C_j$, $j<n$, with coefficient sum $n^2$.
+Iteration yields the bounds.
+
+For a derivative row of $J$, the variation in its node entry
+is at most $17(33^6+33^4)\rho$, accounting for movement in the
+node and in the coefficients. The other entries vary by at most
+$17\cdot33^4\rho$ in total. The same bounds suffice for value
+rows. Thus for $z\in K$,
+\[
+ \|J(z)-D\|_\infty
+ \le 17(33^6+2\cdot33^4)\rho+33\cdot10^{-10}<3\cdot10^{-8}.
+\]
+It follows from \eqref{eq:checks} that $z\mapsto z-D^{-1}G(z)$
+has Lipschitz constant less than $4\cdot10^{-8}$ on $K$.
+It moves the center by less than $2\cdot10^{-20}$, so it
+maps $K$ into itself. Its fixed point solves $G(z)=0$.
+The odd polynomial $p_c$ at this point has the required form
+$F_h$.
+\end{proof}
+
+\subsection{Weights and vertex inequalities}
+
+Write $[a_i^-,a_i^+]=[\bar x_i-\rho,\bar x_i+\rho]$ for $i<16$
+and set $a_{16}^-=a_{16}^+=1$. Write $[l_i,u_i]=[(a_i^-)^2,(a_i^+)^2]$
+for the resulting enclosure of $y_i$. Substitution in
+\eqref{eq:rays} gives the following check of \eqref{eq:w}.
+For $m_{ij}=\max(l_i-u_j,l_j-u_i)>0$ when $i\ne j$,
+\[
+ \frac{100001}{100q_i}\frac{|w_i|}{x_i}
+ \le\frac{100001\prod_{j\ne i}u_j}
+          {100q_i a_i^-\prod_{j\ne i}m_{ij}}
+ <\frac{99999}{100000}
+ \qquad(0\le i\le16).
+\]
+The last comparison uses just the two integer columns for
+the nodes and the weights.
+
+To check the vertices we keep intervals for the six signed
+coefficients $\gamma_k(p)=(-1)^k[t^{16-k}]p$, $0\le k\le5$.
+For $h$ use the list of the eight odd-indexed nodes $y_i$,
+each repeated twice. For $T_i$ use the list of all $y_j$ with
+$j\ne i$. If $E_k$ is the elementary symmetric function on the
+chosen list, \eqref{eq:h} and \eqref{eq:rays} give
+\[
+  \gamma_k(h)=\frac{E_k}{\prod (1-y_j)},\qquad
+  \gamma_k(T_i)=\frac{E_k}{\prod y_j},
+\]
+where each product uses its own list, with multiplicities.
+For each numerator evaluate $E_k$ at the lower endpoints and
+at the upper endpoints. Start with $(E_0,\ldots,E_5)=(1,0,\ldots,0)$
+and for each entry $y$ update $E_k\gets E_k+yE_{k-1}$ in descending
+order from $5$ to $1$. All entries are positive. Divide the lower
+numerator by the upper denominator and conversely.
+
+Form intervals for the signed coefficients of all $36$ vertices
+by \eqref{eq:first} and \eqref{eq:second}. For the second simplex
+first form $P$ and then subtract each $d_iT_i$. In any linear
+combination, multiply both endpoints by the scalar, take the
+smaller and larger products as the new endpoints and add lower
+and upper endpoints separately.
+
+For clarity, the signed coefficients of $p(s+\tau)$ are
+\[
+ \widetilde\gamma_k
+   =\sum_{j=0}^k \binom{16-j}{k-j}(-\tau)^{k-j}\gamma_j(p).
+\]
+They are $(A,X,c',d',e',f')$ in order. Compose this linear map
+with \eqref{eq:forms} \emph{before} evaluating the resulting six
+linear forms on the coefficient intervals. This preserves the
+cancellations in the rational coefficients of each row.
+
+Let $A_-,L_-$ be the lower endpoints and let
+$\widehat v=(\widehat X,\widehat Y,\widehat Z,\widehat U)$
+use the larger absolute endpoint in each coordinate of $v$.
+The following bounds hold at every vertex in the indicated set.
+All decimals in the table are exact rational bounds.
+\[
+\begin{array}{c@{\quad}r@{\quad}r@{\quad}r@{\quad}r@{\quad}r}
+ \toprule
+ & A_- & \widehat X/A_- & \widehat Y/A_- & \widehat Z/A_-
+ & (A_-L_--Q(\widehat v))/A_-^2\\
+ \midrule
+ \mathcal S & >2\cdot10^9 & <0.019 & <0.011 & <0.0025 & >0.003\\
+ \mathcal U & >1.7\cdot10^9 & <0.124 & <0.029 & <0.0042 & >0.039\\
+ \bottomrule
+\end{array}
+\]
+In particular $L_->0$. Thus $AL-Q(v)\ge A_-L_--Q(\widehat v)>0$,
+and all the linear bounds in \eqref{eq:cone} hold as well.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{th:main}]
+Lemma~\ref{lem:cone} gives $H>0$ on $\mathcal S\cup\mathcal U$,
+whereas Lemma~\ref{lem:H} gives $H=0$ on $\overline{\W}$.
+The inclusions in Section~\ref{sec:simplices} rule out a slope
+loss at most $9/200$ for admissible limits and a uniform error
+at most $100001/8000000$ for any limit. Since $\W$ is nonempty,
+its infimum of uniform errors is at least $100001/8000000$,
+which exceeds $1/80$.
+\end{proof}
+
+For the slope in Section~1, use $C'_{2j+1}(0)=(-1)^j(2j+1)$.
+The error bound on the $17$ coefficients gives
+\[
+ |F_h'(0)-27.813791251479983810532934|\le 289\cdot10^{-18}.
+\]
+
+\section{When the squared buffer must survive}\label{sec:strict}
+
+Suppose a step keeps $p$ and replaces $q$ by
+\[
+                  w=a p^2+b p+c q+d .
+\]
+This includes the two-buffer case of \cite[equation~(4)]{ds}.
+The restriction applies to the square, and we still allow both
+old values in the addend. Extra steps cannot recover the optimum
+in this model, even if intermediate degrees may exceed sixteen.
+
+\begin{proposition}
+Every nonconstant output of the restricted rule has degree $2^k$
+for some $k\ge0$. If $k\ge1$, it can be produced in $k$ restricted
+steps. In particular, the bounds of Theorem~\ref{th:main} hold for
+the coefficient closure of all restricted outputs of degree at most
+sixteen, with no bound on the number of steps.
+\end{proposition}
+
+\begin{proof}
+Set $P_{-1}=0$, $P_0=t$. Consider sequences satisfying
+\[
+  P_{j+1}=a_jP_j^2+b_jP_j+c_jP_{j-1}+d_j,\qquad a_j\ne0.
+\]
+Then $\deg P_j=2^j$ for $j\ge0$. We show by induction that both
+current buffers lie in $V_r=\operatorname{span}\{1,P_r,P_{r-1}\}$
+for some such sequence and some $r$. Initially $r=0$, and one
+step from $V_0$ is covered by $P_1=t^2$.
+
+Let $r\ge1$. If $p$ uses $P_r$ with nonzero coefficient, replace
+$P_r$ by $p$. This preserves the recurrence and the span.
+For $a\ne0$ append $w$ to the sequence, since $q$ is a linear
+combination of $1,p,P_{r-1}$. For $a=0$ the pair stays in $V_r$.
+
+Otherwise $p$ belongs to the span of $1,P_{r-1}$. Substituting
+the recurrence for $P_r$ gives $w=\alpha P_{r-1}^2+v$ with
+$v\in V_{r-1}$. If $\alpha\ne0$, replace $P_r$ by $w$, keeping
+both buffers in the new $V_r$. If $\alpha=0$, both buffers already
+lie in $V_{r-1}$, so discard $P_r$.
+
+Truncate the sequence at the highest level $k$ used by the output.
+The degrees are distinct, so the output has degree $2^k$.
+When $k\ge1$, absorb its linear combination into the last
+recurrence and compute the sequence, overwriting $P_{j-1}$
+at step $j+1$. For $k\le4$ this takes at most four writes.
+Constant and affine outputs take at most one. Copying a buffer
+with zero square coefficient pads any shorter computation to
+four steps of \eqref{eq:write}. The closure claim follows.
+\end{proof}
+
+\paragraph{Formal verification.}
+Theorem~\ref{th:main} is formalized in Lean~4.37.0 as
+\texttt{quantitative\_gaps} in the module \texttt{Paper46CertifiedConclusion}.
+The proof encloses a solution in a dyadic cube of radius
+$2^{-100}$ and checks the interval bounds on the vertices.
+Section~\ref{sec:certificate} gives a separate rational calculation
+with shorter input data. Uniqueness of the maximizer identifies
+the polynomial in both calculations. Theorem~\ref{th:cost} is formalized
+as \texttt{Paper46Five.exact\_cost}. It uses the same maximizer and
+proves that a computation with $n$ writes exists exactly when $n\ge5$.
+For the restricted rule in Section~\ref{sec:strict},
+\texttt{Paper46Tower.compress} gives the shorter computation
+and \texttt{Paper46Tower.closure\_subset\_four} proves the inclusion
+of coefficient closures. The
+\href{https://github.com/SamPetkov/five-squarings}{companion repository}
+contains the Lean sources and instructions for checking them.
+
+\paragraph{Use of AI.}
+I used OpenAI Codex and Gemini 4 Neon to develop the arguments,
+formalize the proofs and prepare the manuscript.
+
+\clearpage
+\begin{thebibliography}{11}
+
+\bibitem{higham}
+N.~J. Higham.
+\href{https://doi.org/10.1137/1.9780898717778.ch8}{The polar decomposition}.
+In \emph{Functions of Matrices: Theory and Computation}, Chapter~8, SIAM, 2008.
+
+\bibitem{muon}
+K.~Jordan, Y.~Jin, V.~Boza, J.~You, F.~Cesista, L.~Newhouse and J.~Bernstein.
+\href{https://kellerjordan.github.io/posts/muon/}{Muon: An optimizer for hidden
+layers in neural networks}. 2024.
+
+\bibitem{express}
+N.~Amsel, D.~Persson, C.~Musco and R.~M. Gower.
+\href{https://arxiv.org/abs/2505.16932v5}{The Polar Express: Optimal matrix
+sign methods and their application to the Muon algorithm}.
+arXiv:2505.16932v5, 2026.
+
+\bibitem{gsr}
+E.~Grishina, M.~Smirnov and M.~Rakhuba.
+\href{https://arxiv.org/abs/2506.10935v2}{Accelerating Newton--Schulz
+Iteration for Orthogonalization via Chebyshev-type Polynomials}.
+arXiv:2506.10935v2, 2026.
+
+\bibitem{ds}
+Z.~Du and W.~Su.
+\href{https://arxiv.org/abs/2610.26742v1}{Polar Switch: Fast Muon
+Orthogonalization with Polynomial Circuits}.
+arXiv:2610.26742v1, 2026.
+
+\bibitem{ps}
+M.~S. Paterson and L.~J. Stockmeyer.
+\href{https://doi.org/10.1137/0202007}{On the number of nonscalar
+multiplications necessary to evaluate polynomials}.
+\emph{SIAM J. Comput.} \textbf{2} (1973), 60--66.
+
+\bibitem{si}
+J.~Sastre and J.~Ib\'a\~nez.
+\href{https://doi.org/10.3390/math9141600}{Efficient evaluation of matrix
+polynomials beyond the Paterson--Stockmeyer method}.
+\emph{Mathematics} \textbf{9} (2021), 1600.
+
+\bibitem{jl}
+E.~Jarlebring and G.~Lorentzon.
+\href{https://arxiv.org/abs/2504.01500v3}{The polynomial set
+associated with a fixed number of matrix-matrix multiplications}.
+arXiv:2504.01500v3, 2025.
+
+\bibitem{cr}
+J.~S. Christiansen and O.~Rubin.
+\href{https://arxiv.org/abs/2409.02623}{Chebyshev polynomials related to Jacobi weights}.
+arXiv:2409.02623, 2024.
+
+\bibitem{bt}
+J.-P.~Berrut and L.~N. Trefethen.
+\href{https://doi.org/10.1137/S0036144502417715}{Barycentric Lagrange interpolation}.
+\emph{SIAM Rev.} \textbf{46} (2004), 501--517.
+
+\bibitem{mkc}
+R.~E. Moore, R.~B. Kearfott and M.~J. Cloud.
+\href{https://doi.org/10.1137/1.9780898717716}{Introduction to Interval Analysis}.
+SIAM, 2009.
+\end{thebibliography}
+\end{document}

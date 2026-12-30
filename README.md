@@ -1,6 +1,6 @@
 # Five Squarings for an Extremal Odd Polynomial
 
-**Samuil Petkov** · [Read the paper](paper/main.pdf) · [Lean proofs](lean/) · [Verification guide](lean/README.md)
+**Samuil Petkov** · [Hexagon 2612.12074v1](https://hexagonmath.org/2612.12074) · [Read the paper](paper/main.pdf) · [Lean proofs](lean/) · [Verification guide](lean/README.md)
 
 Among odd polynomials of degree at most 33 that map the unit interval into itself, one has the largest slope at zero. How much work does it take to evaluate it?
 
